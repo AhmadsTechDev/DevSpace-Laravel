@@ -71,7 +71,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <a href="/posts?author={{ $post->author->username }}"
                             class="inline-flex min-h-11 items-center gap-3 rounded-sm font-medium text-gray-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-white">
-                            <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png') }}"
+                            <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png.jpg') }}"
                                 alt="{{ $post->author->name }}"
                                 class="size-10 shrink-0 rounded-full object-cover">
                             <span>{{ $post->author->name }}</span>

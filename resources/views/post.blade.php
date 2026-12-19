@@ -11,7 +11,7 @@
             <div class="flex items-center gap-4">
                 <a href="/posts?author={{ $post->author->username }}" aria-label="{{ $post->author->name }}"
                     class="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png') }}"
+                    <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png.jpg') }}"
                         alt="{{ $post->author->name }}"
                         class="size-16 rounded-full object-cover">
                 </a>

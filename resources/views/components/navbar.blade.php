@@ -27,7 +27,7 @@
                  <button @click="profileOpen = !profileOpen" :aria-expanded="profileOpen" type="button"
                      class="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-white transition duration-150 ease-in-out hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-400">
                      <span class="flex h-9 w-9 overflow-hidden rounded-full border-2 border-slate-600 bg-slate-500">
-                         <img src="{{ auth()->user()->avatar ? asset('storage/' . auth()->user()->avatar) : asset('img/default-avatar.png') }}" alt="{{ auth()->user()->name }}" class="h-full w-full object-cover">
+                         <img src="{{ auth()->user()->avatar ? asset('storage/' . auth()->user()->avatar) : asset('img/default-avatar.png.jpg') }}" alt="{{ auth()->user()->name }}" class="h-full w-full object-cover">
                      </span>
                      <span>{{ Auth::user()->name }}</span>
                      <svg class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
@@ -100,7 +100,7 @@
          <!-- Mobile Profile -->
          @auth
              <div class="flex items-center gap-3 px-3 py-2">
-                 <img src="{{ auth()->user()->avatar ? asset('storage/' . auth()->user()->avatar) : asset('img/default-avatar.png') }}" alt="{{ auth()->user()->name }}" class="h-9 w-9 rounded-full object-cover">
+                 <img src="{{ auth()->user()->avatar ? asset('storage/' . auth()->user()->avatar) : asset('img/default-avatar.png.jpg') }}" alt="{{ auth()->user()->name }}" class="h-9 w-9 rounded-full object-cover">
                  <div class="min-w-0">
                      <p class="text-sm font-medium text-white">{{ Auth::user()->name }}</p>
                      <p class="truncate text-xs text-slate-400">{{ Auth::user()->email }}</p>
