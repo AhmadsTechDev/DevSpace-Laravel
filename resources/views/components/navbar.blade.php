@@ -5,11 +5,7 @@
 
          <!-- Logo -->
          <a href="/" class="flex items-center" aria-label="Home">
-             <svg class="h-8 w-8 text-indigo-400" viewBox="0 0 40 40" fill="currentColor">
-                 <path d="M5 13C13 2 24 2 35 10C26 7 19 9 13 17C10 20 7 20 3 18C7 18 10 16 13 13C10 13 7 13 5 13Z" />
-                 <path
-                     d="M5 26C13 15 24 15 35 23C26 20 19 22 13 30C10 33 7 33 3 31C7 31 10 29 13 26C10 26 7 26 5 26Z" />
-             </svg>
+             <img src="{{ asset('favicon.png') }}" alt="{{ config('app.name') }}" class="h-8 w-8 rounded-md object-contain">
          </a>
 
          <!-- Desktop Navigation -->

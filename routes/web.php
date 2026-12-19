@@ -2,17 +2,30 @@
 
 use App\Http\Controllers\PostDashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Category;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // Home Page
 Route::get('/', function () {
-    return view('home', ['title' => 'Home Page']);
+    return view('home', [
+        'title' => 'Home Page',
+        'latestPosts' => Post::latest()->take(3)->get(),
+        'categories' => Category::withCount('posts')->orderBy('name')->get(),
+        'postCount' => Post::count(),
+        'authorCount' => User::count(),
+    ]);
 });
 
 // About Page
 Route::get('/about', function () {
-    return view('about', ['title' => 'About']);
+    return view('about', [
+        'title' => 'About',
+        'postCount' => Post::count(),
+        'categoryCount' => Category::count(),
+        'authorCount' => User::count(),
+    ]);
 });
 
 // Blog Page
