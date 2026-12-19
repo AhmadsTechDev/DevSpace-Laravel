@@ -1,0 +1,133 @@
+
+@props(['categories'])
+
+<section class="mx-auto flex max-w-3xl flex-col gap-6">
+
+    {{-- Navigation --}}
+    <div>
+        <a href="{{ route('dashboard') }}"
+            class="inline-flex items-center text-sm font-medium text-blue-600 transition hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            &laquo; Back to all posts
+        </a>
+    </div>
+
+    {{-- Heading --}}
+    <div class="border-b border-gray-200 pb-4">
+        <h2 class="text-xl font-bold text-gray-900">Create new post</h2>
+        <p class="mt-1 text-sm text-gray-500">
+            Enter the details of the article you wish to add.
+        </p>
+    </div>
+
+    {{-- Create Post Form --}}
+    <form method="POST"
+        action="{{ route('dashboard.posts.store') }}"
+        class="flex flex-col gap-5"
+        novalidate>
+
+        @csrf
+
+        {{-- Title --}}
+        <div class="flex flex-col gap-1.5">
+            <label for="title" class="text-sm font-medium text-gray-700">
+                Title
+            </label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                value="{{ old('title') }}"
+                placeholder="Type post title..."
+                autofocus
+                class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder:text-gray-400 focus:outline-none focus:ring-2
+                @error('title')
+                    border-red-500 focus:border-red-500 focus:ring-red-200
+                @else
+                    border-gray-300 focus:border-blue-500 focus:ring-blue-200
+                @enderror">
+
+            @error('title') 
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Category --}}
+        <div class="flex flex-col gap-1.5">
+            <label for="category_id" class="text-sm font-medium text-gray-700">
+                Category
+            </label>
+
+            <select
+                id="category_id"
+                name="category_id"
+                class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs focus:outline-none focus:ring-2
+                @error('category_id')
+                    border-red-500 focus:border-red-500 focus:ring-red-200
+                @else
+                    border-gray-300 focus:border-blue-500 focus:ring-blue-200
+                @enderror">
+
+                <option value="" disabled @selected(!old('category_id'))>
+                    Select a category
+                </option>
+
+                @foreach ($categories as $category)
+                    <option
+                        value="{{ $category->id }}"
+                        @selected((string) old('category_id') === (string) $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+
+            @error('category_id')
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Body --}}
+        <div class="flex flex-col gap-1.5">
+            <label for="body" class="text-sm font-medium text-gray-700">
+                Body
+            </label>
+
+            <textarea
+                id="body"
+                name="body"
+                rows="6"
+                placeholder="Write post content here..."
+                class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder:text-gray-400 focus:outline-none focus:ring-2
+                @error('body')
+                    border-red-500 focus:border-red-500 focus:ring-red-200
+                @else
+                    border-gray-300 focus:border-blue-500 focus:ring-blue-200
+                @enderror">{{ old('body') }}</textarea>
+
+            @error('body')
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Actions --}}
+        <div class="flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
+
+            <a href="{{ route('dashboard') }}"
+                class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                Cancel
+            </a>
+
+            <button type="submit"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
+
+                <svg class="h-4 w-4" viewBox="0 0 20 20"
+                    fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M10 4a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 0 1-2 0v-4H5a1 1 0 1 1 0-2h4V5a1 1 0 0 1 1-1Z" />
+                </svg>
+
+                Add post
+            </button>
+        </div>
+    </form>
+</section>
