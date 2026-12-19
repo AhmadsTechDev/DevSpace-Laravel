@@ -30,10 +30,10 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // request user di validasi sesuai form
+        // Validate user input against form rules
         $validated = $request->validated();
 
-        // jika email di ubah maka email di verify ulang
+        // Require email re-verification if the email address changed
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }

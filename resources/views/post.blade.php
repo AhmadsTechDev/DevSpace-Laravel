@@ -38,8 +38,8 @@
             </h1>
         </header>
 
-        <div class="whitespace-pre-line text-base leading-7 text-gray-600 dark:text-gray-300">
-            {{ $post->body }}
+        <div class="format format-blue max-w-none dark:format-invert">
+            {!! $post->body !!}
         </div>
     </article>
 </x-layout>

@@ -1,5 +1,8 @@
-
 @props(['categories'])
+
+@push('style')
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+@endpush
 
 <section class="mx-auto flex max-w-3xl flex-col gap-6">
 
@@ -20,10 +23,7 @@
     </div>
 
     {{-- Create Post Form --}}
-    <form method="POST"
-        action="{{ route('dashboard.posts.store') }}"
-        class="flex flex-col gap-5"
-        novalidate>
+    <form method="POST" action="{{ route('dashboard.posts.store') }}" class="flex flex-col gap-5" novalidate id="post-form">
 
         @csrf
 
@@ -33,13 +33,8 @@
                 Title
             </label>
 
-            <input
-                type="text"
-                id="title"
-                name="title"
-                value="{{ old('title') }}"
-                placeholder="Type post title..."
-                autofocus
+            <input type="text" id="title" name="title" value="{{ old('title') }}"
+                placeholder="Type post title..." autofocus
                 class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder:text-gray-400 focus:outline-none focus:ring-2
                 @error('title')
                     border-red-500 focus:border-red-500 focus:ring-red-200
@@ -47,7 +42,7 @@
                     border-gray-300 focus:border-blue-500 focus:ring-blue-200
                 @enderror">
 
-            @error('title') 
+            @error('title')
                 <p class="text-sm text-red-600">{{ $message }}</p>
             @enderror
         </div>
@@ -58,9 +53,7 @@
                 Category
             </label>
 
-            <select
-                id="category_id"
-                name="category_id"
+            <select id="category_id" name="category_id"
                 class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs focus:outline-none focus:ring-2
                 @error('category_id')
                     border-red-500 focus:border-red-500 focus:ring-red-200
@@ -73,9 +66,7 @@
                 </option>
 
                 @foreach ($categories as $category)
-                    <option
-                        value="{{ $category->id }}"
-                        @selected((string) old('category_id') === (string) $category->id)>
+                    <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>
                         {{ $category->name }}
                     </option>
                 @endforeach
@@ -92,17 +83,17 @@
                 Body
             </label>
 
-            <textarea
-                id="body"
-                name="body"
-                rows="6"
-                placeholder="Write post content here..."
-                class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder:text-gray-400 focus:outline-none focus:ring-2
+            <textarea id="body" name="body" rows="6" placeholder="Write post content here..."
+                class="hidden">{{ old('body') }}</textarea>
+
+            <div class="overflow-hidden rounded-lg border bg-white shadow-xs
                 @error('body')
-                    border-red-500 focus:border-red-500 focus:ring-red-200
+                    border-red-500
                 @else
-                    border-gray-300 focus:border-blue-500 focus:ring-blue-200
-                @enderror">{{ old('body') }}</textarea>
+                    border-gray-300
+                @enderror">
+                <div id="editor" class="min-h-48 text-sm text-gray-900"></div>
+            </div>
 
             @error('body')
                 <p class="text-sm text-red-600">{{ $message }}</p>
@@ -120,8 +111,7 @@
             <button type="submit"
                 class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
 
-                <svg class="h-4 w-4" viewBox="0 0 20 20"
-                    fill="currentColor" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path
                         d="M10 4a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 0 1-2 0v-4H5a1 1 0 1 1 0-2h4V5a1 1 0 0 1 1-1Z" />
                 </svg>
@@ -131,3 +121,28 @@
         </div>
     </form>
 </section>
+
+@push('script')
+    <!-- Include the Quill library -->
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+    <!-- Initialize Quill editor -->
+    <script>
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            placeholder: 'Write your post content here...',
+        });
+
+        const initialBody = @js(old('body', ''));
+        if (initialBody) {
+            quill.root.innerHTML = initialBody;
+        }
+
+        const postForm = document.querySelector('#post-form');
+        const postBody = document.querySelector('#body');
+
+        postForm.addEventListener('submit', () => {
+            postBody.value = quill.getText().trim() === '' ? '' : quill.root.innerHTML;
+        });
+    </script>
+@endpush

@@ -1,4 +1,4 @@
-{{-- Menerima paginator $posts dari dashboard/index.blade.php (<x-posts.table :posts="$posts" />) --}}
+{{-- Receives the $posts paginator from dashboard/index.blade.php (<x-posts.table :posts="$posts" />) --}}
 @props(['posts'])
 
 @if (session('success'))
@@ -29,9 +29,56 @@
     </script>
 @endif
 
-{{-- State Alpine.js utama untuk menyimpan post terpilih & kontrol buka/tutup modal --}}
-{{-- @delete-post.window menangkap event $dispatch dari tombol aksi di tiap baris --}}
-<section x-data="{ selectedPost: null, createModalOpen: false, deleteModalOpen: false }"
+{{-- Main Alpine.js state for the selected post and modal visibility --}}
+{{-- @delete-post.window listens for $dispatch events from row action buttons --}}
+<section x-data="{
+        selectedPost: null,
+        createModalOpen: false,
+        deleteModalOpen: false,
+        loading: false,
+        controller: null,
+        async searchPosts() {
+            const form = this.$refs.searchForm;
+            const params = new URLSearchParams(new FormData(form));
+            if (!params.get('search')?.trim()) {
+                params.delete('search');
+            }
+
+            const query = params.toString();
+            const url = `${form.action}${query ? '?' + query : ''}`;
+
+            if (this.controller) {
+                this.controller.abort();
+            }
+            this.controller = new AbortController();
+            this.loading = true;
+
+            try {
+                const response = await fetch(url, {
+                    signal: this.controller.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextBody = doc.querySelector('#dashboard-posts-tbody');
+                const nextPagination = doc.querySelector('#dashboard-posts-pagination');
+
+                if (nextBody) {
+                    this.$refs.tbody.innerHTML = nextBody.innerHTML;
+                }
+                if (nextPagination) {
+                    this.$refs.pagination.innerHTML = nextPagination.innerHTML;
+                }
+                window.history.replaceState({}, '', url);
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.error(error);
+                }
+            } finally {
+                this.loading = false;
+            }
+        }
+    }"
     @delete-post.window="selectedPost = $event.detail; deleteModalOpen = true" class="w-full">
     <div class="mb-5 flex flex-col gap-4">
         <div>
@@ -40,9 +87,9 @@
 
         <div class="overflow-visible rounded-lg border border-gray-200 bg-white">
             <div class="flex flex-col gap-3 border-b border-gray-200 p-3 sm:flex-row sm:items-center sm:p-4">
-                {{-- Toolbar: form pencarian (GET) + tombol buka modal tambah post --}}
+                {{-- Toolbar: search form (GET) + add post button --}}
                 <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-                    <form method="GET" action="{{ route('dashboard') }}" class="relative w-full sm:w-[465px]">
+                    <form method="GET" action="{{ route('dashboard') }}" x-ref="searchForm" @submit.prevent="searchPosts()" class="relative w-full sm:w-[465px]">
                         <button type="submit" aria-label="Search posts"
                             class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -52,6 +99,7 @@
                             </svg>
                         </button>
                         <input type="search" name="search" value="{{ request('search') }}" aria-label="Search posts"
+                            @input.debounce.350ms="searchPosts()"
                             placeholder="Search posts..."
                             class="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
                     </form>
@@ -79,8 +127,8 @@
                             </th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        {{-- Loop daftar post; jika kosong akan masuk ke blok @empty --}}
+                    <tbody id="dashboard-posts-tbody" x-ref="tbody" class="divide-y divide-gray-100" :class="loading ? 'opacity-60 transition-opacity' : 'transition-opacity'">
+                        {{-- Loop through posts; falls back to @empty when none exist --}}
                         @forelse ($posts as $post)
                             <tr class="transition hover:bg-gray-50">
                                 <td class="px-4 py-4 text-center text-gray-500">
@@ -95,7 +143,7 @@
                                     </time>
                                 </td>
                                 <td class="px-4 py-4 text-center">
-                                    {{-- Dropdown menu aksi per baris (scope Alpine terpisah: actionsOpen) --}}
+                                    {{-- Row action dropdown menu (separate Alpine scope: actionsOpen) --}}
                                     <div x-data="{ actionsOpen: false }" @click.outside="actionsOpen = false"
                                         class="relative inline-block">
                                         <button type="button" @click="actionsOpen = !actionsOpen"
@@ -111,7 +159,7 @@
 
                                         <div x-cloak x-show="actionsOpen" x-transition
                                             class="absolute right-0 z-30 mt-1 w-40 rounded-md border border-gray-200 bg-white py-1 text-left shadow-lg">
-                                            {{-- Mengarah ke halaman detail post berdasarkan slug --}}
+                                            {{-- Links to the post detail page by slug --}}
                                             <a href="{{ route('dashboard.posts.show', $post->slug) }}"
                                                 class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                                 <svg class="h-4 w-4 text-gray-500" viewBox="0 0 20 20"
@@ -121,7 +169,7 @@
                                                 </svg>
                                                 Show post
                                             </a>
-                                            {{-- Mengarah ke halaman edit post berdasarkan slug --}}
+                                            {{-- Links to the post edit page by slug --}}
                                             <a href="{{ route('dashboard.posts.edit', $post->slug) }}"
                                                 class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                                 <svg class="h-4 w-4 text-gray-500" viewBox="0 0 20 20"
@@ -131,7 +179,7 @@
                                                 </svg>
                                                 Edit
                                             </a>
-                                            {{-- Mengirim event 'delete-post' ke <section> luar dengan membawa judul post dan URL hapus --}}
+                                            {{-- Dispatches 'delete-post' to the outer <section> with post title and delete URL --}}
                                             <button type="button"
                                                 @click="actionsOpen = false; $dispatch('delete-post', { title: @js($post->title), url: @js(route('dashboard.posts.destroy', $post->slug)) })"
                                                 class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
@@ -151,11 +199,11 @@
                             <tr>
                                 <td colspan="5" class="px-4 py-12 text-center">
                                     @if (request()->filled('search'))
-                                        <p class="font-medium text-gray-900">Tidak ada post yang cocok</p>
-                                        <p class="mt-1 text-sm text-gray-500">Coba kata kunci lain.</p>
+                                        <p class="font-medium text-gray-900">No matching posts found</p>
+                                        <p class="mt-1 text-sm text-gray-500">Try a different keyword.</p>
                                     @else
-                                        <p class="font-medium text-gray-900">Belum ada post</p>
-                                        <p class="mt-1 text-sm text-gray-500">Post yang dibuat akan muncul di sini.</p>
+                                        <p class="font-medium text-gray-900">No posts yet</p>
+                                        <p class="mt-1 text-sm text-gray-500">Posts you create will appear here.</p>
                                     @endif
                                 </td>
                             </tr>
@@ -166,17 +214,19 @@
         </div>
     </div>
 
-    {{-- Navigasi pagination jika data lebih dari satu halaman --}}
-    @if ($posts->hasPages())
-        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-gray-500">
-                Showing {{ $posts->firstItem() }}–{{ $posts->lastItem() }} of {{ $posts->total() }} posts
-            </p>
-            {{ $posts->links() }}
-        </div>
-    @endif
+    {{-- Pagination links when results span more than one page --}}
+    <div id="dashboard-posts-pagination" x-ref="pagination">
+        @if ($posts->hasPages())
+            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-gray-500">
+                    Showing {{ $posts->firstItem() }}–{{ $posts->lastItem() }} of {{ $posts->total() }} posts
+                </p>
+                {{ $posts->links() }}
+            </div>
+        @endif
+    </div>
 
-    {{-- Modal Add Post (tampilan awal) --}}
+    {{-- Add Post Modal (preview) --}}
     <div x-cloak x-show="createModalOpen" x-transition.opacity @keydown.escape.window="createModalOpen = false"
         class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4" role="dialog"
         aria-modal="true" aria-labelledby="create-post-title" @click.self="createModalOpen = false">
@@ -184,7 +234,7 @@
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <h3 id="create-post-title" class="text-lg font-semibold text-gray-900">Add post</h3>
-                    <p class="mt-1 text-sm text-gray-500">Form tambah post sebagai tampilan awal.</p>
+                    <p class="mt-1 text-sm text-gray-500">Placeholder form for creating a post.</p>
                 </div>
                 <button type="button" @click="createModalOpen = false" aria-label="Close modal"
                     class="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700">
@@ -210,7 +260,7 @@
                     <textarea rows="4" disabled placeholder="Write your post..."
                         class="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 text-sm shadow-sm disabled:cursor-not-allowed"></textarea>
                 </label>
-                <p class="text-xs text-gray-500">Form ini masih tampilan dan belum menyimpan post.</p>
+                <p class="text-xs text-gray-500">This form is a preview and does not save posts yet.</p>
             </div>
             <div class="mt-6 flex justify-end gap-3">
                 <button type="button" @click="createModalOpen = false"
@@ -225,7 +275,7 @@
         </div>
     </div>
 
-    {{-- Modal Konfirmasi Delete Post --}}
+    {{-- Delete Post Confirmation Modal --}}
     <div x-cloak x-show="deleteModalOpen" x-transition.opacity @keydown.escape.window="deleteModalOpen = false"
         class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4" role="dialog"
         aria-modal="true" aria-labelledby="delete-post-title" @click.self="deleteModalOpen = false">
@@ -239,7 +289,7 @@
             </div>
             <h3 id="delete-post-title" class="mt-4 text-lg font-semibold text-gray-900">Delete post?</h3>
             <p class="mt-2 text-sm text-gray-500">
-                Post <span class="font-medium text-gray-700" x-text="selectedPost?.title"></span> akan dihapus secara permanen.
+                Post <span class="font-medium text-gray-700" x-text="selectedPost?.title"></span> will be permanently deleted.
             </p>
             <div class="mt-6 flex justify-center gap-3">
                 <button type="button" @click="deleteModalOpen = false"

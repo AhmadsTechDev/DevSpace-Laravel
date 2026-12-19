@@ -1,5 +1,9 @@
 @props(['post', 'categories'])
 
+@push('style')
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+@endpush
+
 <section class="mx-auto flex max-w-3xl flex-col gap-6">
 
     {{-- Navigation --}}
@@ -22,7 +26,8 @@
     <form method="POST"
         action="{{ route('dashboard.posts.update', $post->slug) }}"
         class="flex flex-col gap-5"
-        novalidate>
+        novalidate
+        id="post-form">
 
         @csrf
         @method('PATCH')
@@ -97,12 +102,16 @@
                 name="body"
                 rows="6"
                 placeholder="Write post content here..."
-                class="block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder:text-gray-400 focus:outline-none focus:ring-2
+                class="hidden">{{ old('body', $post->body) }}</textarea>
+
+            <div class="overflow-hidden rounded-lg border bg-white shadow-xs
                 @error('body')
-                    border-red-500 focus:border-red-500 focus:ring-red-200
+                    border-red-500
                 @else
-                    border-gray-300 focus:border-blue-500 focus:ring-blue-200
-                @enderror">{{ old('body', $post->body) }}</textarea>
+                    border-gray-300
+                @enderror">
+                <div id="editor" class="min-h-48 text-sm text-gray-900"></div>
+            </div>
 
             @error('body')
                 <p class="text-sm text-red-600">{{ $message }}</p>
@@ -124,4 +133,27 @@
         </div>
     </form>
 </section>
+
+@push('script')
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+    <script>
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            placeholder: 'Write your post content here...',
+        });
+
+        const initialBody = @js(old('body', $post->body));
+        if (initialBody) {
+            quill.root.innerHTML = initialBody;
+        }
+
+        const postForm = document.querySelector('#post-form');
+        const postBody = document.querySelector('#body');
+
+        postForm.addEventListener('submit', () => {
+            postBody.value = quill.getText().trim() === '' ? '' : quill.root.innerHTML;
+        });
+    </script>
+@endpush
 

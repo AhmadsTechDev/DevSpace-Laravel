@@ -1,7 +1,47 @@
 <x-layout :title="$title" wide>
-    <section class="mx-auto max-w-screen-2xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <section class="mx-auto max-w-screen-2xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12"
+        x-data="{
+            loading: false,
+            controller: null,
+            async searchPosts() {
+                const form = this.$refs.searchForm;
+                const params = new URLSearchParams(new FormData(form));
+                if (!params.get('search')?.trim()) {
+                    params.delete('search');
+                }
 
-        <form method="GET" action="/posts" class="mx-auto mb-10 max-w-xl">
+                const query = params.toString();
+                const url = `${form.action}${query ? '?' + query : ''}`;
+
+                if (this.controller) {
+                    this.controller.abort();
+                }
+                this.controller = new AbortController();
+                this.loading = true;
+
+                try {
+                    const response = await fetch(url, {
+                        signal: this.controller.signal,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    const html = await response.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const nextResults = doc.querySelector('#posts-results');
+                    if (nextResults) {
+                        this.$refs.results.innerHTML = nextResults.innerHTML;
+                    }
+                    window.history.replaceState({}, '', url);
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error(error);
+                    }
+                } finally {
+                    this.loading = false;
+                }
+            }
+        }">
+
+        <form method="GET" action="/posts" x-ref="searchForm" @submit.prevent="searchPosts()" class="mx-auto mb-10 max-w-xl">
 
             @if (request('category'))
                 <input type="hidden" name="category" value="{{ request('category') }}" />
@@ -22,18 +62,14 @@
                     </svg>
                 </div>
 
-                <input type="search" id="search"
-                    class="block w-full rounded-lg border border-gray-300 bg-white py-3.5 ps-12 pe-28 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                    placeholder="Cari artikel..." value="{{ request('search') }}" autocomplete="off" autofocus name="search" />
-
-                <button type="submit"
-                    class="absolute end-2 top-1/2 -translate-y-1/2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
-                    Search
-                </button>
+                <input type="search" id="search" @input.debounce.350ms="searchPosts()"
+                    class="block w-full rounded-lg border border-gray-300 bg-white py-3.5 ps-12 pe-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                    placeholder="Search posts..." value="{{ request('search') }}" autocomplete="off" autofocus name="search" />
             </div>
         </form>
 
 
+        <div id="posts-results" x-ref="results" :class="loading ? 'opacity-60 transition-opacity' : 'transition-opacity'">
         @if ($posts->hasPages())
             <div class="mb-6">
                 {{ $posts->links() }}
@@ -64,7 +100,7 @@
                         </h2>
 
                         <p class="mb-5 leading-7 text-gray-700 dark:text-gray-300">
-                            {{ Str::limit($post->body, 160) }}
+                            {{ Str::limit(html_entity_decode(strip_tags($post->body)), 160) }}
                         </p>
                     </div>
 
@@ -79,19 +115,20 @@
 
                         <a href="/posts/{{ $post->slug }}"
                             class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-700 hover:text-blue-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:hover:text-blue-200">
-                            Baca artikel
+                            Read more
                         </a>
                     </div>
                 </article>
             @empty
                 <div class="col-span-full mx-auto w-full max-w-xl rounded-lg border border-gray-200 bg-white p-6 text-center text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                    <p>Belum ada artikel untuk ditampilkan.</p>
+                    <p>No posts found.</p>
                     <a href="/posts"
                         class="mt-3 inline-flex min-h-11 items-center rounded-sm font-medium text-blue-700 hover:text-blue-900 hover:underline active:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:hover:text-blue-200">
-                        Kembali ke daftar artikel
+                        Back to all posts
                     </a>
                 </div>
             @endforelse
+        </div>
         </div>
     </section>
 </x-layout>

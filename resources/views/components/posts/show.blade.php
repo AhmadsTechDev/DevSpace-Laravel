@@ -1,4 +1,4 @@
-{{-- Menerima model $post dari dashboard/show.blade.php (<x-posts.show :post="$post" />) --}}
+{{-- Receives the $post model from dashboard/show.blade.php (<x-posts.show :post="$post" />) --}}
 @props(['post'])
 
 <article class="mx-auto flex max-w-4xl flex-col gap-6">
@@ -9,11 +9,11 @@
         </a>
     </div>
 
-    {{-- Header: info penulis, waktu terbit, kategori, dan tombol aksi --}}
+    {{-- Header: author info, publish time, category, and action buttons --}}
     <header class="flex flex-col gap-5">
         <div class="flex items-center gap-4">
-            {{-- Avatar penulis --}}
-            <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png') }}"
+            {{-- Author avatar --}}
+            <img src="{{ $post->author->avatar ? asset('storage/' . $post->author->avatar) : asset('img/default-avatar.png.jpg') }}"
                 alt="{{ $post->author->name }}"
                 class="size-16 shrink-0 rounded-full object-cover">
 
@@ -32,10 +32,10 @@
             </div>
         </div>
 
-        {{-- Tombol Edit & Delete: hanya untuk pemilik post --}}
+        {{-- Edit & Delete buttons: visible only to the post owner --}}
         @if ((int) auth()->id() === (int) $post->author_id)
             <div x-data="{ deleteModalOpen: false }" class="flex items-center gap-3">
-                {{-- Tombol Edit --}}
+                {{-- Edit button --}}
                 <a href="{{ route('dashboard.posts.edit', $post->slug) }}"
                     class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -44,7 +44,7 @@
                     Edit
                 </a>
 
-                {{-- Tombol Delete (membuka modal konfirmasi) --}}
+                {{-- Delete button (opens confirmation modal) --}}
                 <button type="button" @click="deleteModalOpen = true"
                     class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -53,7 +53,7 @@
                     Delete
                 </button>
 
-                {{-- Modal Konfirmasi Delete Post --}}
+                {{-- Delete Post Confirmation Modal --}}
                 <div x-cloak x-show="deleteModalOpen" x-transition.opacity @keydown.escape.window="deleteModalOpen = false"
                     class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4" role="dialog"
                     aria-modal="true" aria-labelledby="delete-post-title" @click.self="deleteModalOpen = false">
@@ -67,7 +67,7 @@
                         </div>
                         <h3 id="delete-post-title" class="mt-4 text-lg font-semibold text-gray-900">Delete post?</h3>
                         <p class="mt-2 text-sm text-gray-500">
-                            Post <span class="font-medium text-gray-700">{{ $post->title }}</span> akan dihapus secara permanen.
+                            Post <span class="font-medium text-gray-700">{{ $post->title }}</span> will be permanently deleted.
                         </p>
                         <div class="mt-6 flex justify-center gap-3">
                             <button type="button" @click="deleteModalOpen = false"
@@ -93,8 +93,8 @@
         </h1>
     </header>
 
-    {{-- Isi artikel; whitespace-pre-line menjaga baris baru tetap tampil --}}
-    <div class="whitespace-pre-line text-base leading-7 text-gray-600">
-        {{ $post->body }}
+    {{-- Post content rendered from Quill HTML --}}
+    <div class="format format-blue max-w-none">
+        {!! $post->body !!}
     </div>
 </article>

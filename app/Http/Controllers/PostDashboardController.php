@@ -67,7 +67,9 @@ class PostDashboardController extends Controller
             'author_id' => $request->user()->id,
         ]);
 
-        return redirect()->route('dashboard')->with(['success' => 'Your post has been saved!.']);
+        return redirect()->route('dashboard')->with([
+            'success' => 'Your post has been saved successfully.',
+        ]);
     }
 
     /**
@@ -113,7 +115,9 @@ class PostDashboardController extends Controller
             'category_id' => $validated['category_id'],
         ]);
 
-        return redirect()->route('dashboard')->with(['success' => 'Your post has been updated!.']);
+        return redirect()->route('dashboard')->with([
+            'success' => 'Your post has been updated successfully.',
+        ]);
     }
 
     /**
@@ -127,7 +131,9 @@ class PostDashboardController extends Controller
 
         $post->delete();
 
-        return redirect()->route('dashboard')->with(['success' => 'Your post has been deleted!.']);
+        return redirect()->route('dashboard')->with([
+            'success' => 'Your post has been deleted successfully.',
+        ]);
     }
 
     /**
@@ -140,15 +146,21 @@ class PostDashboardController extends Controller
         return Validator::make($request->all(), [
             'title' => 'required|string|max:255|min:5',
             'category_id' => 'required|exists:categories,id',
-            'body' => 'required|string|min:10',
+            'body' => 'required|string|min:50',
         ], [
-            'title.required' => 'Field :attribute harus diisi.',
-            'category_id' => 'Pilih salah satu :attribute',
-            'body.required' => 'Field :attribute harus diisi.',
+            'title.required' => 'The :attribute field is required.',
+            'title.min' => 'The :attribute must be at least :min characters.',
+            'title.max' => 'The :attribute may not be greater than :max characters.',
+
+            'category_id.required' => 'Please select a :attribute.',
+            'category_id.exists' => 'The selected :attribute is invalid.',
+
+            'body.required' => 'The :attribute field is required.',
+            'body.min' => 'The :attribute must be at least :min characters.',
         ], [
-            'title' => 'Judul',
-            'category_id' => 'Kategori',
-            'body' => 'Isi Konten',
+            'title' => 'title',
+            'category_id' => 'category',
+            'body' => 'content',
         ])->validate();
     }
 }
